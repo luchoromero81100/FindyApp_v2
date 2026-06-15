@@ -1,0 +1,3556 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+/* =============================================
+   FINDY — OLED Dark · Premium SaaS Variant
+   Token-driven, focused, mobile-first.
+
+   Personality: calm, refined, professional.
+   True-black surfaces, subtle dark gray cards,
+   periwinkle / violet-blue accent, soft off-white
+   typography, clean rounded geometry.
+
+   Tenant branding still drives the primary tonal
+   ramp via --brand-h/s/l (set at runtime by
+   applyBranding()).  Defaults fall in the
+   periwinkle-blue band shown in the reference.
+   ============================================= */
+
+/* === Design Tokens ===
+   Two color schemes live under data-theme="light" / "dark" on <html>.
+   theme.js sets the attribute synchronously before first paint.
+   The default scheme (no attribute) is dark, matching the previous
+   release so users without JS still get the original look. */
+:root,
+:root[data-theme="dark"] {
+  /* Tenant brand seed (overridable at runtime).
+     Pure black & white build: saturation collapsed to 0 so any
+     hue dialed in by tenant branding still resolves to a neutral
+     gray.  Lightness 96 keeps the accent crisp without being
+     pure-pure white (avoids buzzing on OLED). */
+  --brand-h: 0;
+  --brand-s: 0%;
+  --brand-l: 96%;
+
+  /* === Color Roles (OLED dark · monochrome) === */
+  /* Primary is plain off-white; "on-primary" surfaces flip to black. */
+  --md-primary:               hsl(var(--brand-h), var(--brand-s), var(--brand-l));
+  --md-on-primary:            #000000;
+  --md-primary-container:     rgba(255, 255, 255, 0.10);
+  --md-on-primary-container:  #F5F5F5;
+
+  /* Secondary & tertiary roles also folded into the gray ramp. */
+  --md-secondary:             #C9CCD0;
+  --md-on-secondary:          #1A1A1F;
+  --md-secondary-container:   #1A1A1F;
+  --md-on-secondary-container:#E2E4E8;
+  --md-tertiary:              #D9DBDF;
+  --md-on-tertiary:           #1A1A1F;
+  --md-tertiary-container:    #1A1A1F;
+  --md-on-tertiary-container: #E2E4E8;
+
+  /* Warm near-black tonal surface ramp. Base surface is #141413; each
+     container step lifts slightly so cards still read as cards. */
+  --md-surface:                     #141413;
+  --md-surface-dim:                 #141413;
+  --md-surface-bright:              #2B2B28;
+  --md-surface-container-lowest:    #0E0E0D;
+  --md-surface-container-low:       #1A1A18;
+  --md-surface-container:           #1F1F1D;
+  --md-surface-container-high:      #262624;
+  --md-surface-container-highest:   #2E2E2B;
+
+  --md-on-surface:           #ECEDEE;
+  --md-on-surface-variant:   #9DA0AA;
+  --md-outline:              #4F525B;
+  --md-outline-variant:      #1F2027;
+
+  /* State-layer base.  Monochrome: hover overlay is pure white. */
+  --md-primary-state-h:       0;
+  --md-primary-state-s:       0%;
+  --md-primary-state-l:       100%;
+
+  /* Glass / scrim background (header backdrop, modals). Warm near-black. */
+  --md-scrim-rgb:              20, 20, 19;
+
+  /* Status roles — semantic colors only for stock states.
+     Everything else (primary CTA, surfaces, headers) stays
+     monochrome.  These four colors are the only chromatic accents
+     in the UI and always mean the same thing:
+
+       --md-success  → "hay stock" (green)
+       --md-warning  → "hay stock en otro local" (orange)
+       --md-error    → errors / offer-lower price (red)
+       --md-info     → "tu local" / talle escaneado (blue)
+  */
+  /* RGB triplets feed every translucent tint/border derived from a
+     status color, so light mode can swap in its deeper palette and
+     all the derived washes follow automatically. */
+  --md-success-rgb:          74, 222, 128;
+  --md-success:              #4ADE80;
+  --md-on-success:           #052e13;
+  --md-success-container:    rgba(var(--md-success-rgb), 0.14);
+
+  --md-warning-rgb:          245, 158, 11;
+  --md-warning:              #F59E0B;
+  --md-on-warning:           #2A1700;
+  --md-warning-container:    rgba(var(--md-warning-rgb), 0.14);
+
+  --md-error-rgb:            239, 68, 68;
+  --md-error:                #EF4444;
+  --md-on-error:             #2A0000;
+  --md-error-container:      rgba(var(--md-error-rgb), 0.14);
+
+  /* Detected-size accent — blue ("tu local" / scanned size). */
+  --md-info-rgb:             96, 165, 250;
+  --md-info:                 #60A5FA;
+  --md-info-container:       rgba(var(--md-info-rgb), 0.16);
+
+  /* Dropdown chevron icon (light text on dark surfaces). */
+  --md-chevron-stroke: '%239DA0AA';
+  --md-chevron-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239DA0AA' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+
+  /* Camera overlay buttons sit on the live video feed (black) so
+     they keep a translucent dark treatment in both schemes. */
+  --md-camera-overlay-bg:           rgba(16, 16, 19, 0.72);
+  --md-camera-overlay-bg-hover:     rgba(30, 30, 34, 0.88);
+  --md-camera-overlay-border:       rgba(255, 255, 255, 0.10);
+  --md-camera-overlay-border-hover: rgba(255, 255, 255, 0.22);
+
+  /* State-layer overlay used by tonal buttons (back-to-original etc.).
+     On dark, white overlay brightens; on light, dark overlay darkens. */
+  --md-tonal-state-rgb: 255, 255, 255;
+
+  /* No atmospheric blur in monochrome build — kept for token parity. */
+  --md-blur-blend: normal;
+
+  /* OLED card border + neutral drop shadow (no colored glow). */
+  --md-card-border:      rgba(255, 255, 255, 0.06);
+  --md-card-border-hover:rgba(255, 255, 255, 0.12);
+  --md-card-shadow:      0 0 0 1px rgba(255, 255, 255, 0.04),
+                          0 12px 32px -16px rgba(0, 0, 0, 0.85);
+  --md-card-shadow-hover:0 0 0 1px rgba(255, 255, 255, 0.08),
+                          0 16px 40px -16px rgba(0, 0, 0, 0.9);
+}
+
+/* === MD3 Color Roles (light scheme · monochrome) === */
+:root[data-theme="light"] {
+  /* Light defaults: pure black primary on near-white surfaces.
+     Saturation collapsed so any tenant brand seed still resolves
+     to a neutral gray ramp. */
+  --brand-h: 0;
+  --brand-s: 0%;
+  --brand-l: 12%;
+
+  --md-primary:               hsl(var(--brand-h), var(--brand-s), var(--brand-l));
+  --md-on-primary:            #FFFFFF;
+  --md-primary-container:     #ECEDEE;
+  --md-on-primary-container:  #111111;
+
+  --md-secondary:             #555555;
+  --md-on-secondary:          #FFFFFF;
+  --md-secondary-container:   #ECEDEE;
+  --md-on-secondary-container:#111111;
+  --md-tertiary:              #555555;
+  --md-on-tertiary:           #FFFFFF;
+  --md-tertiary-container:    #ECEDEE;
+  --md-on-tertiary-container: #111111;
+
+  /* Warm off-white (beige) tonal surfaces. Base surface is #F0EEE6;
+     containers shift toward lighter/cream and slightly darker beige so
+     cards separate from the page without going pure white. */
+  --md-surface:                     #F0EEE6;
+  --md-surface-dim:                 #E4E1D6;
+  --md-surface-bright:              #F7F6F0;
+  --md-surface-container-lowest:    #FBFAF6;
+  --md-surface-container-low:       #F5F3EC;
+  --md-surface-container:           #EEEBE2;
+  --md-surface-container-high:      #E7E4D9;
+  --md-surface-container-highest:   #DEDACE;
+
+  --md-on-surface:           #111111;
+  --md-on-surface-variant:   #555555;
+  --md-outline:              #898989;
+  --md-outline-variant:      #D0D0D0;
+
+  /* On light, state-layer overlay darkens the primary on hover. */
+  --md-primary-state-h:       0;
+  --md-primary-state-s:       0%;
+  --md-primary-state-l:       0%;
+
+  --md-scrim-rgb:              240, 238, 230;
+
+  /* Status roles — same semantic palette as dark, tuned for white
+     surfaces.  Same meanings:
+       --md-success  → "hay stock" (green)
+       --md-warning  → "hay stock en otro local" (orange)
+       --md-error    → errors / offer-lower price (red)
+       --md-info     → "tu local" / talle escaneado (blue)
+  */
+  /* RGB triplets — light variants of the status palette. Every
+     translucent tint/border in the app derives from these, so the
+     washes stay in step with the deeper light-mode status colors. */
+  --md-success-rgb:          21, 128, 61;
+  --md-success:              #15803D;
+  --md-on-success:           #FFFFFF;
+  --md-success-container:    rgba(var(--md-success-rgb), 0.10);
+
+  --md-warning-rgb:          194, 65, 12;
+  --md-warning:              #C2410C;
+  --md-on-warning:           #FFFFFF;
+  --md-warning-container:    rgba(var(--md-warning-rgb), 0.10);
+
+  --md-error-rgb:            185, 28, 28;
+  --md-error:                #B91C1C;
+  --md-on-error:             #FFFFFF;
+  --md-error-container:      rgba(var(--md-error-rgb), 0.08);
+
+  --md-info-rgb:             29, 78, 216;
+  --md-info:                 #1D4ED8;
+  --md-info-container:       rgba(var(--md-info-rgb), 0.10);
+
+  --md-chevron-stroke: '%23555555';
+  --md-chevron-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23555555' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+
+  /* Camera overlays — same dark translucent treatment in both
+     schemes since the underlying video feed is always dark. */
+  --md-camera-overlay-bg:           rgba(33, 33, 33, 0.65);
+  --md-camera-overlay-bg-hover:     rgba(54, 54, 54, 0.85);
+  --md-camera-overlay-border:       rgba(255, 255, 255, 0.10);
+  --md-camera-overlay-border-hover: rgba(255, 255, 255, 0.22);
+
+  /* On light, tonal state-layer is the on-surface (black) color so
+     surfaces darken on hover. */
+  --md-tonal-state-rgb: 0, 0, 0;
+
+  /* No atmospheric blur — kept for token parity. */
+  --md-blur-blend: normal;
+
+  /* Light card rim & shadow — neutral, no colored glow. */
+  --md-card-border:      rgba(0, 0, 0, 0.08);
+  --md-card-border-hover:rgba(0, 0, 0, 0.14);
+  --md-card-shadow:      0 0 0 1px rgba(0, 0, 0, 0.04),
+                          0 8px 24px -16px rgba(0, 0, 0, 0.18);
+  --md-card-shadow-hover:0 0 0 1px rgba(0, 0, 0, 0.08),
+                          0 12px 28px -16px rgba(0, 0, 0, 0.24);
+}
+
+/* All shared aliases & motion/shape tokens are defined once below
+   so they apply to both schemes. */
+:root {
+
+  /* === Backwards-compatibility aliases ===
+     The codebase predates MD3 tokens. Old variables resolve to the
+     equivalent MD3 role so legacy selectors keep working unchanged. */
+  --bg-primary:    var(--md-surface);
+  --bg-secondary:  var(--md-surface-container-low);
+  --bg-card:       var(--md-surface-container);
+  --bg-elevated:   var(--md-surface-container-high);
+  --bg-glass:      rgba(var(--md-scrim-rgb), 0.78);
+
+  --text-primary:   var(--md-on-surface);
+  --text-secondary: var(--md-on-surface-variant);
+  --text-muted:     var(--md-outline);
+
+  --accent:        var(--md-primary);
+  --accent-light:  var(--md-on-primary-container);
+  --accent-glow:   hsla(var(--brand-h), var(--brand-s), var(--brand-l), 0.22);
+  --accent-gradient: linear-gradient(135deg,
+                       var(--md-primary),
+                       var(--md-on-primary-container));
+
+  --success:    var(--md-success);
+  --success-bg: var(--md-success-container);
+  --warning:    var(--md-warning);
+  --warning-bg: var(--md-warning-container);
+  --error:      var(--md-error);
+  --error-bg:   var(--md-error-container);
+
+  --border:        var(--md-outline-variant);
+  --border-accent: var(--md-outline);
+
+  /* === Shape (radius) — MD3 expressive. === */
+  --radius-xs:   4px;
+  --radius-sm:   8px;
+  --radius-md:   12px;
+  --radius-lg:   16px;
+  --radius-xl:   24px;
+  --radius-2xl:  28px;
+  --radius-pill: 9999px;
+
+  /* === Elevation (subtle, never harsh). === */
+  --elevation-0: none;
+  --elevation-1: 0 1px 2px rgba(0, 0, 0, 0.30), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
+  --elevation-2: 0 1px 2px rgba(0, 0, 0, 0.30), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
+  --elevation-3: 0 4px 8px 3px rgba(0, 0, 0, 0.15), 0 1px 3px rgba(0, 0, 0, 0.30);
+  --elevation-4: 0 6px 10px 4px rgba(0, 0, 0, 0.15), 0 2px 3px rgba(0, 0, 0, 0.30);
+
+  /* Legacy shadow aliases. */
+  --shadow-sm:   var(--elevation-1);
+  --shadow-md:   var(--elevation-2);
+  --shadow-lg:   var(--elevation-3);
+  --shadow-glow: 0 0 0 1px hsla(var(--brand-h), var(--brand-s), var(--brand-l), 0.32),
+                 0 0 28px hsla(var(--brand-h), var(--brand-s), var(--brand-l), 0.22);
+
+  /* === Motion. === */
+  --md-easing:        cubic-bezier(0.2, 0, 0, 1);    /* emphasized decelerate */
+  --md-easing-emph:   cubic-bezier(0.3, 0, 0, 1);
+  --md-easing-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast:    150ms;
+  --duration-base:    250ms;
+  --duration-slow:    400ms;
+
+  /* === Type. ===
+     One characterful grotesque for all UI text + one mono for
+     SKU/EAN codes. Two families total keep the payload light and
+     the look coherent across every screen. */
+  --font: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+
+  /* Layout. */
+  --header-h: 56px;
+}
+
+/* === Reset === */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font);
+  font-weight: 400;
+  background: var(--md-surface);
+  color: var(--md-on-surface);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.005em;
+  line-height: 1.5;
+}
+
+input,
+button,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* === Screen layout === */
+#app { width: 100%; min-height: 100dvh; }
+
+.screen {
+  display: none;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.screen.active { display: flex; }
+
+/* === Auth gate / Home — premium hero with subtle accent glow ===
+   One soft brand glow + one cool secondary glow give just enough
+   atmosphere on the OLED canvas without competing with the form.
+   Mix-blend `screen` keeps them additive against true black. */
+.pin-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  gap: 28px;
+  position: relative;
+  background: var(--md-surface);
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* Monochrome atmosphere — stays strictly black/white.
+   ::before paints a faint tonal glow bleeding in from the top edge;
+   ::after lays a dot grid that fades out toward the center so the
+   form area stays perfectly clean. Both derive from
+   --md-tonal-state-rgb (white on dark, black on light) so the same
+   rules read correctly in either scheme. */
+.pin-container::before,
+.pin-container::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.pin-container::before {
+  background: radial-gradient(ellipse 90% 55% at 50% -12%,
+              rgba(var(--md-tonal-state-rgb), 0.07),
+              transparent 70%);
+}
+
+.pin-container::after {
+  background-image: radial-gradient(
+              rgba(var(--md-tonal-state-rgb), 0.10) 1px,
+              transparent 1.5px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 55% at 50% -5%,
+              black, transparent 78%);
+  mask-image: radial-gradient(ellipse 80% 55% at 50% -5%,
+              black, transparent 78%);
+}
+
+.pin-logo {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  position: relative;
+}
+
+.pin-logo img {
+  height: 48px;
+  width: auto;
+  object-fit: contain;
+  margin-bottom: 8px;
+  /* Monochrome build: no colored halo behind the brand mark. */
+  filter: none;
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+.pin-subtitle {
+  color: var(--md-on-surface-variant);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+}
+
+/* Vertical stack hosting the login form / home controls.
+   Replaces the inline styles that used to live in index.html so the
+   auth gate and the home screen share one layout primitive. */
+.form-stack {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+}
+
+.form-fields {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Forms placed directly in the stack (login, omnisearch) span it. */
+.form-stack > form { width: 100%; }
+
+/* Staggered entrance — logo settles first, then each control of the
+   stack follows. Replays whenever the screen becomes visible again
+   (display:none → flex restarts CSS animations). */
+.pin-logo { animation: fadeUp 0.55s var(--md-easing) both; }
+
+.pin-container .form-stack > * {
+  animation: fadeUp 0.5s var(--md-easing) both;
+}
+
+.pin-container .form-stack > *:nth-child(1) { animation-delay: 70ms; }
+.pin-container .form-stack > *:nth-child(2) { animation-delay: 140ms; }
+.pin-container .form-stack > *:nth-child(3) { animation-delay: 210ms; }
+.pin-container .form-stack > *:nth-child(4) { animation-delay: 280ms; }
+.pin-container .form-stack > *:nth-child(n+5) { animation-delay: 350ms; }
+
+/* "O buscar un artículo" — hairline divider with centered label. */
+.home-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: 4px 0;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--md-outline);
+  text-align: center;
+}
+
+.home-divider::before,
+.home-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--md-card-border);
+}
+
+.error-text {
+  color: var(--md-error);
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-align: center;
+  animation: shake 0.4s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-6px); }
+  40%      { transform: translateX(6px); }
+  60%      { transform: translateX(-4px); }
+  80%      { transform: translateX(4px); }
+}
+
+/* =========================================================
+   Buttons — premium SaaS, periwinkle accent.
+
+   Primary CTAs use a soft rounded rectangle (radius-lg)
+   for a dashboard feel.  Chips & selects keep the pill shape.
+   ========================================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 22px;
+  min-height: 42px;
+  border: none;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  font-family: var(--font);
+  font-weight: 600;
+  font-size: 0.92rem;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duration-base) var(--md-easing),
+              box-shadow var(--duration-base) var(--md-easing),
+              transform var(--duration-fast) var(--md-easing),
+              color var(--duration-base) var(--md-easing);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn svg { flex-shrink: 0; display: block; }
+
+.btn:active { transform: scale(0.97); }
+.btn:disabled,
+.btn[disabled] {
+  opacity: 0.42;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Filled (primary CTA) — white pill on black canvas, no colored glow. */
+.btn-primary {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset,
+              0 8px 20px -12px rgba(0, 0, 0, 0.7);
+}
+
+.btn-primary:hover {
+  /* Pull back slightly so the button feels pressed.  No tint.
+     Derived from the brand lightness so it dims the off-white CTA
+     on dark mode AND deepens the near-black CTA on light mode. */
+  background: hsl(var(--brand-h), var(--brand-s), calc(var(--brand-l) - 4%));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.22) inset,
+              0 10px 24px -12px rgba(0, 0, 0, 0.8);
+}
+
+.btn-primary:focus-visible {
+  outline: none;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.22) inset,
+              0 10px 24px -12px rgba(0, 0, 0, 0.8),
+              0 0 0 3px var(--md-surface),
+              0 0 0 5px var(--md-on-surface);
+}
+
+/* Ghost (text/outlined hybrid — keeps the API name) */
+.btn-ghost {
+  background: transparent;
+  color: var(--md-on-surface);
+  border: 1px solid var(--md-card-border);
+}
+
+.btn-ghost:hover {
+  background: var(--md-surface-container-high);
+  border-color: var(--md-card-border-hover);
+  color: var(--md-on-surface);
+}
+
+.btn-ghost:focus-visible {
+  outline: none;
+  border-color: var(--md-primary);
+  box-shadow: 0 0 0 3px hsla(var(--brand-h), var(--brand-s), var(--brand-l), 0.22);
+}
+
+/* Secondary (tonal) — used by inline form submit-style buttons. */
+.btn-secondary {
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface);
+  border: 1px solid var(--md-card-border);
+}
+
+.btn-secondary:hover {
+  background: var(--md-surface-container-highest);
+  border-color: var(--md-card-border-hover);
+}
+
+.btn-sm {
+  padding: 8px 16px;
+  min-height: 36px;
+  font-size: 0.85rem;
+  border-radius: var(--radius-md);
+}
+
+.btn-lg {
+  padding: 14px 28px !important;
+  min-height: 50px;
+  font-size: 1rem;
+  border-radius: var(--radius-lg);
+}
+
+.btn-block { width: 100%; }
+
+/* =========================================================
+   Header — sticky bar that adapts to the active scheme.
+   Background uses the surface scrim token so it's translucent
+   black on dark mode and translucent white on light mode.
+   ========================================================= */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  background: rgba(var(--md-scrim-rgb), 0.78);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-bottom: 1px solid var(--md-card-border);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--md-on-surface);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.header-left:active { opacity: 0.75; }
+
+.header-left svg { color: var(--md-primary); }
+
+/* Tenant logo in the scanner header.
+   Authoritative size lives here so it survives a stale cached copy of
+   index.html (the inline style there is the same value, but !important
+   wins over any older inline value still cached in the browser). */
+.header-left img {
+  height: 35px !important;
+  width: auto;
+  object-fit: contain;
+}
+
+.header-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+}
+
+/* Compact select used in scanner header. */
+.local-select-sm {
+  flex: 1;
+  max-width: 160px;
+  background: var(--md-surface-container-high);
+  border: 1px solid var(--md-card-border);
+  color: var(--md-on-surface);
+  border-radius: var(--radius-pill);
+  padding: 8px 32px 8px 14px;
+  font-size: 0.85rem;
+  font-family: var(--font);
+  font-weight: 500;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: var(--md-chevron-url);
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  transition: background-color var(--duration-base) var(--md-easing),
+              border-color var(--duration-base) var(--md-easing),
+              box-shadow var(--duration-base) var(--md-easing);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.local-select-sm:hover {
+  background-color: var(--md-surface-container-highest);
+  border-color: var(--md-card-border-hover);
+}
+
+.local-select-sm:focus,
+.local-select-sm:focus-visible {
+  outline: none;
+  border-color: var(--md-primary);
+  box-shadow: 0 0 0 3px hsla(var(--brand-h), var(--brand-s), var(--brand-l), 0.22);
+}
+
+.local-select-sm option {
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface);
+}
+
+/* === View panels === */
+.view-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.view-panel.hidden { display: none !important; }
+
+.view-center {
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px;
+  gap: 16px;
+  text-align: center;
+}
+
+/* =========================================================
+   Camera / Scanner — primary-tinted brackets, soft glow.
+   ========================================================= */
+.camera-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 50dvh;
+  background: #000;
+  overflow: hidden;
+  transform: translateZ(0);
+  border-radius: var(--radius-xl);
+}
+
+#reader {
+  width: 100%;
+  height: 100%;
+}
+
+#reader video {
+  object-fit: cover !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+#reader img[alt="Info icon"] { display: none !important; }
+
+#reader__scan_region {
+  min-height: unset !important;
+  border: none !important;
+  outline: none !important;
+}
+
+#reader__scan_region > br,
+#reader__scan_region > img,
+#reader__dashboard_section,
+#reader__dashboard_section_swaplink,
+#reader__header_message,
+#reader__status_span {
+  display: none !important;
+}
+
+#reader__scan_region > div {
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+#reader > div:not(#reader__scan_region):not(#reader__dashboard_section) {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+[id*="qr-shaded-region"],
+[class*="qr-shaded"] {
+  display: none !important;
+}
+
+.scan-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.scan-frame {
+  position: relative;
+  width: 260px;
+  height: 140px;
+}
+
+.scan-frame .c {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-color: var(--md-primary);
+  border-style: solid;
+  border-width: 0;
+}
+
+.c.tl { top: 0; left: 0;     border-top-width: 3px;    border-left-width: 3px;  border-radius: 8px 0 0 0; }
+.c.tr { top: 0; right: 0;    border-top-width: 3px;    border-right-width: 3px; border-radius: 0 8px 0 0; }
+.c.bl { bottom: 0; left: 0;  border-bottom-width: 3px; border-left-width: 3px;  border-radius: 0 0 0 8px; }
+.c.br { bottom: 0; right: 0; border-bottom-width: 3px; border-right-width: 3px; border-radius: 0 0 8px 0; }
+
+.scan-line {
+  position: absolute;
+  top: 0;
+  left: 10%;
+  width: 80%;
+  height: 2px;
+  background: linear-gradient(90deg,
+              transparent,
+              var(--md-primary),
+              transparent);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.45);
+  border-radius: 2px;
+  animation: scanMove 2.2s var(--md-easing) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes scanMove {
+  0%, 100% { transform: translateY(14px);  opacity: 0.55; }
+  50%      { transform: translateY(118px); opacity: 1; }
+}
+
+.scan-hint {
+  margin-top: 20px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  /* Fixed light text: the pill always floats over the dark video
+     feed, so it must not follow the light theme's dark on-surface. */
+  color: #ECEDEE;
+  background: rgba(0, 0, 0, 0.55);
+  padding: 8px 18px;
+  border: 1px solid var(--md-card-border);
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* === Camera control buttons (FAB-style 44dp circles) === */
+.zoom-toggle-btn,
+.torch-toggle-btn {
+  position: absolute;
+  top: 16px;
+  background: var(--md-camera-overlay-bg);
+  /* Fixed light icons — these float over the dark video feed in
+     both themes (the overlay bg stays dark in light mode too). */
+  color: #ECEDEE;
+  border: 1px solid var(--md-camera-overlay-border);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 20;
+  transition: all var(--duration-base) var(--md-easing);
+  pointer-events: auto;
+}
+
+.zoom-toggle-btn  { right: 16px; }
+.torch-toggle-btn { left: 16px; }
+
+.zoom-toggle-btn:hover,
+.torch-toggle-btn:hover {
+  background: var(--md-camera-overlay-bg-hover);
+  border-color: var(--md-camera-overlay-border-hover);
+}
+
+.zoom-toggle-btn:active,
+.torch-toggle-btn:active { transform: scale(0.92); }
+
+.zoom-toggle-btn.zoom-active {
+  background: var(--md-primary);
+  border-color: var(--md-primary);
+  color: var(--md-on-primary);
+}
+
+.torch-toggle-btn.torch-active {
+  background: var(--md-warning-container);
+  border-color: var(--md-warning);
+  color: var(--md-warning);
+}
+
+/* === Permission view === */
+.permission-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  gap: 20px;
+  text-align: center;
+}
+
+.permission-view.hidden { display: none; }
+
+/* =========================================================
+   Manual SKU input
+   ========================================================= */
+.manual-section {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.manual-form {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  gap: 8px;
+  animation: slideDown 0.25s var(--md-easing);
+}
+
+.manual-form.hidden { display: none; }
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* MD3-style filled text field, refined for dark OLED. */
+.manual-form input {
+  flex: 1;
+  padding: 14px 16px;
+  font-size: 0.95rem;
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface);
+  border: 1px solid var(--md-card-border);
+  border-radius: var(--radius-md);
+  outline: none;
+  transition: background-color var(--duration-base) var(--md-easing),
+              border-color var(--duration-base) var(--md-easing),
+              box-shadow var(--duration-base) var(--md-easing);
+}
+
+.manual-form input:hover {
+  background: var(--md-surface-container-highest);
+  border-color: var(--md-card-border-hover);
+}
+
+.manual-form input:focus {
+  border-color: var(--md-primary);
+  background: var(--md-surface-container-highest);
+  box-shadow: 0 0 0 3px hsla(var(--brand-h), var(--brand-s), var(--brand-l), 0.18);
+}
+
+.manual-form input::placeholder { color: var(--md-on-surface-variant); }
+
+/* === State icons (success / warn / error) === */
+.state-icon {
+  width: 88px;
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  margin-bottom: 8px;
+}
+
+.state-icon--success {
+  background: var(--md-success-container);
+  color: var(--md-success);
+  border: 1px solid rgba(var(--md-success-rgb), 0.28);
+}
+
+.state-icon--warn {
+  background: var(--md-warning-container);
+  color: var(--md-warning);
+  border: 1px solid rgba(var(--md-warning-rgb), 0.28);
+}
+
+.state-icon--error {
+  background: var(--md-error-container);
+  color: var(--md-error);
+  border: 1px solid rgba(var(--md-error-rgb), 0.28);
+}
+
+.pulse-ring { animation: pulseRing 1s ease-out; }
+
+@keyframes pulseRing {
+  0%   { box-shadow: 0 0 0 0   rgba(var(--md-success-rgb), 0.45); }
+  100% { box-shadow: 0 0 0 20px rgba(var(--md-success-rgb), 0); }
+}
+
+.state-sku {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--md-on-primary-container);
+  background: var(--md-primary-container);
+  padding: 6px 16px;
+  border: 1px solid hsla(var(--brand-h), var(--brand-s), var(--brand-l), 0.32);
+  border-radius: var(--radius-pill);
+  letter-spacing: 0.02em;
+}
+
+.state-text {
+  color: var(--md-on-surface-variant);
+  font-size: 0.95rem;
+  font-weight: 400;
+  max-width: 280px;
+}
+
+/* === Spinner === */
+.spinner { display: flex; gap: 6px; }
+
+.spinner div {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--md-primary);
+  animation: bounce 1.2s ease-in-out infinite;
+}
+
+.spinner div:nth-child(2) { animation-delay: 0.15s; }
+.spinner div:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes bounce {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+  40%           { transform: scale(1);   opacity: 1; }
+}
+
+/* =========================================================
+   Result cards — edge-to-edge on mobile, floating on tablet+.
+
+   Mobile-first decision: store staff use this on phones, so the
+   stock matrix and suggestions need every pixel of width. On
+   small screens we drop horizontal gutters and side borders/
+   radius so the table reaches both edges of the device. The
+   floating card aesthetic returns at >=480px where there's room.
+   ========================================================= */
+#results-view,
+#family-results-view { width: 100%; }
+
+.result-card,
+.suggestions-card {
+  width: 100%;
+  margin: 0;
+  background: var(--md-surface-container);
+  border: 1px solid var(--md-card-border);
+  border-left: none;
+  border-right: none;
+  border-radius: 0;
+  overflow: hidden;
+  box-shadow: none;
+  animation: fadeUp 0.35s var(--md-easing);
+}
+
+/* Stack consecutive cards without doubling the divider line. */
+.result-card + .result-card,
+.result-card + .suggestions-card,
+.suggestions-card + .suggestions-card {
+  border-top: none;
+  margin-top: 0;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.result-sku-badge {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 18px;
+  background: var(--md-surface-container-high);
+  border-bottom: 1px solid var(--md-card-border);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--md-on-surface);
+  letter-spacing: 0.02em;
+}
+
+.result-sku-badge:has(.result-sku-badge-body) {
+  align-items: flex-start;
+  flex-wrap: nowrap;
+}
+
+.result-sku-badge:has(.result-sku-badge-body) > .result-sku-img {
+  align-self: center;
+}
+
+.result-sku-badge-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.result-sku-badge-sku-line {
+  display: block;
+  min-width: 0;
+  width: 100%;
+}
+
+.result-sku-badge-sku-line > span {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  word-break: break-word;
+}
+
+/* Product name is now the prominent line in the badge; the SKU sits below it
+   in a muted, smaller tone. */
+.result-sku-badge-name-line {
+  display: block;
+  min-width: 0;
+  width: 100%;
+}
+
+.result-sku-badge-name-line > span {
+  display: block;
+  width: 100%;
+  word-break: break-word;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--md-on-surface);
+}
+
+.result-sku-badge-name-line.hidden { display: none; }
+
+/* When a name is shown, demote the SKU to a quiet caption. */
+.result-sku-badge-sku-line > span {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--md-on-surface-variant);
+}
+
+.result-sku-badge-prices {
+  width: 100%;
+  min-width: 0;
+}
+
+.result-sku-price {
+  font-family: var(--font);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--md-on-surface);
+  background: var(--md-surface-container-highest);
+  border: 1px solid var(--md-card-border);
+  border-radius: var(--radius-pill);
+  padding: 3px 10px;
+}
+
+.result-sku-price-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.result-sku-price--offer { align-self: flex-start; }
+
+.result-sku-price--offer-lower {
+  color: var(--md-error);
+  background: var(--md-error-container);
+  border-color: rgba(var(--md-error-rgb), 0.45);
+}
+
+.result-sku-price--normal-with-offer {
+  color: var(--md-on-surface-variant);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+.result-short-description {
+  margin: 0;
+  padding: 14px 18px;
+  color: var(--md-on-surface-variant);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  border-bottom: 1px solid var(--md-card-border);
+}
+
+.result-sku-badge svg {
+  flex-shrink: 0;
+  opacity: 0.7;
+  color: var(--md-primary);
+}
+
+.result-sku-img {
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  background: var(--md-surface-container-low);
+  border: 1px solid var(--md-card-border);
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform var(--duration-base) var(--md-easing);
+}
+
+.result-sku-img:hover { transform: scale(1.05); }
+
+/* "Volver al original" pill button. */
+.back-to-original-btn {
+  margin-left: auto;
+  flex-shrink: 0;
+  align-self: center;
+  padding: 6px 12px;
+  background: var(--md-surface-container-highest);
+  border: 1px solid var(--md-card-border);
+  border-radius: var(--radius-pill);
+  color: var(--md-on-surface);
+  font-family: var(--font);
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: background-color var(--duration-base) var(--md-easing),
+              border-color var(--duration-base) var(--md-easing),
+              transform var(--duration-fast) var(--md-easing);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.back-to-original-btn:hover {
+  background: var(--md-surface-bright);
+  border-color: var(--md-card-border-hover);
+}
+
+.back-to-original-btn:active { transform: scale(0.95); }
+
+.back-to-original-btn svg {
+  width: 10px;
+  height: 10px;
+  opacity: 1 !important;
+}
+
+.table-wrap { overflow-x: auto; }
+
+/* === Stock table === */
+.stock-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.stock-table th {
+  padding: 12px 16px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--md-on-surface-variant);
+  text-align: left;
+  border-bottom: 1px solid var(--md-card-border);
+  background: var(--md-surface-container-low);
+}
+
+.stock-table th:last-child {
+  text-align: center;
+  width: 80px;
+}
+
+.stock-table td {
+  padding: 14px 16px;
+  font-size: 0.92rem;
+  border-bottom: 1px solid var(--md-card-border);
+  color: var(--md-on-surface);
+}
+
+.stock-table td:last-child {
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stock-table tr:last-child td { border-bottom: none; }
+
+.stock-table tbody tr {
+  transition: background-color var(--duration-fast) var(--md-easing);
+}
+
+.stock-table tbody tr:hover { background: var(--md-surface-container-high); }
+
+/* Stock-level color encoding. */
+/* Stock-level color encoding.
+   Green for positive stock (any branch, including "tu local"),
+   gray-dim for zero. */
+.stock-table td.stock-zero     { color: var(--md-on-surface-variant); opacity: 0.5; }
+.stock-table td.stock-positive { color: var(--md-success); font-weight: 700; }
+.stock-table tr.row-has-stock  { background: rgba(var(--md-success-rgb), 0.05); }
+
+/* Public-link mode: instead of the real quantity, the cell renders a check
+   mark when stock > 0 (or stays empty when stock = 0). The mark inherits the
+   green colour from .stock-positive. Sized a notch above the digit to keep
+   the tick visually centered. */
+.stock-tick {
+  display: inline-block;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+/* === Size edit form === */
+.size-edit-form {
+  display: flex;
+  gap: 8px;
+  padding: 16px;
+  justify-content: center;
+  align-items: center;
+}
+
+.size-edit-select {
+  flex: 1;
+  max-width: 160px;
+  background: var(--md-surface-container-high);
+  border: 1px solid var(--md-card-border);
+  color: var(--md-on-surface);
+  border-radius: var(--radius-pill);
+  padding: 9px 32px 9px 16px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: var(--md-chevron-url);
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  transition: background-color var(--duration-base) var(--md-easing),
+              border-color var(--duration-base) var(--md-easing),
+              box-shadow var(--duration-base) var(--md-easing);
+  text-align: left;
+}
+
+.size-edit-select:focus,
+.size-edit-select:focus-visible {
+  outline: none;
+  border-color: var(--md-primary);
+  box-shadow: 0 0 0 3px hsla(var(--brand-h), var(--brand-s), var(--brand-l), 0.22);
+}
+
+.size-edit-select option {
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface);
+}
+
+/* Trailing scan-again CTA spacing on mobile. */
+#results-view  .btn-block,
+#notfound-view .btn-block,
+#error-view    .btn-block {
+  margin: 16px 12px;
+  width: calc(100% - 24px);
+}
+
+/* =========================================================
+   Family results — multi-size table with sticky branch col
+   ========================================================= */
+.family-card { overflow: hidden; }
+
+.family-badge-info {
+  padding: 10px 16px;
+  font-size: 0.78rem;
+  color: var(--md-on-surface-variant);
+  background: var(--md-surface-container-low);
+  border-bottom: 1px solid var(--md-card-border);
+  letter-spacing: 0.01em;
+}
+
+.family-table { min-width: 100%; }
+
+.family-table th.size-col,
+.family-table td.size-col {
+  text-align: center;
+  min-width: 46px;
+  padding: 10px 6px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.family-table th.size-col {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--md-on-surface-variant);
+  background: var(--md-surface-container-low);
+}
+
+.family-table td.branch-name-cell {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--md-surface-container);
+  min-width: 120px;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--md-on-surface);
+}
+
+.family-table thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background: var(--md-surface-container-low);
+}
+
+.family-table tr.row-has-stock td.branch-name-cell {
+  background:
+    linear-gradient(rgba(var(--md-success-rgb), 0.08), rgba(var(--md-success-rgb), 0.08)),
+    var(--md-surface-container);
+}
+
+.family-table td.stock-zero     { color: var(--md-on-surface-variant); opacity: 0.4; }
+.family-table td.stock-positive { color: var(--md-success); font-weight: 700; }
+
+/* Detected-size highlight (the size that was scanned).
+   Uses the blue info accent so it stands apart from the green
+   stock indicator. */
+.family-table th.size-col--detected {
+  color: var(--md-info) !important;
+  background: var(--md-info-container) !important;
+  border-bottom: 2px solid var(--md-info);
+  font-weight: 700;
+}
+
+.family-table td.size-col--detected {
+  background: rgba(var(--md-info-rgb), 0.05);
+}
+
+.family-table td.stock-detected {
+  color: var(--md-info) !important;
+  font-weight: 700 !important;
+  background: rgba(var(--md-info-rgb), 0.16) !important;
+}
+
+.family-table tr.row-has-detected-size {
+  background: rgba(var(--md-info-rgb), 0.05);
+}
+
+.family-table tr.row-has-detected-size td.branch-name-cell {
+  background:
+    linear-gradient(rgba(var(--md-info-rgb), 0.12),
+                    rgba(var(--md-info-rgb), 0.12)),
+    var(--md-surface-container);
+  color: var(--md-info);
+  font-weight: 600;
+}
+
+/* Horizontal scroll affordance. */
+.family-card .table-wrap {
+  position: relative;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--md-outline-variant) transparent;
+}
+
+.family-card .table-wrap::-webkit-scrollbar { height: 4px; }
+.family-card .table-wrap::-webkit-scrollbar-track { background: transparent; }
+.family-card .table-wrap::-webkit-scrollbar-thumb {
+  background: var(--md-outline-variant);
+  border-radius: 4px;
+}
+
+#family-results-view .btn-block {
+  margin: 16px 12px;
+  width: calc(100% - 24px);
+}
+
+/* === Utility === */
+.hidden { display: none !important; }
+
+/* === Responsive — softer corners & roomier surfaces on tablet+ === */
+@media (min-width: 480px) {
+  .camera-container {
+    border-radius: var(--radius-xl);
+    margin: 16px;
+    max-height: 45dvh;
+  }
+
+  .scan-frame {
+    width: 300px;
+    height: 160px;
+  }
+
+  /* Restore floating card aesthetic on tablet+ where there's room. */
+  .result-card,
+  .suggestions-card {
+    width: calc(100% - 24px);
+    max-width: 720px;
+    margin: 12px auto;
+    border: 1px solid var(--md-card-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--md-card-shadow);
+  }
+
+  /* Family results need full width: the size×store matrix can be very wide
+     and the 720px cap forces unnecessary horizontal scroll on big screens.
+     Suggestions render alongside it inside the same view, so we lift their
+     cap too — otherwise the carousel feels artificially narrow next to the
+     full-width matrix. */
+  .result-card.family-card,
+  .suggestions-card {
+    max-width: none;
+  }
+
+  /* Public (no-login) sessions have no wide seller matrix, so the lift
+     above doesn't apply: keep suggestion cards in the same 720px column
+     as the public product card. */
+  body.findy-public .suggestions-card {
+    max-width: 720px;
+  }
+
+  .result-card + .result-card,
+  .result-card + .suggestions-card,
+  .suggestions-card + .suggestions-card {
+    margin-top: 12px;
+  }
+}
+
+@media (min-width: 768px) {
+  .pin-container { gap: 40px; padding: 56px 24px; }
+  .pin-logo h1 { font-size: 2.25rem; }
+
+  #results-view .btn-block,
+  #family-results-view .btn-block,
+  #notfound-view .btn-block,
+  #error-view .btn-block {
+    margin: 16px auto 24px;
+    width: min(100% - 24px, 720px);
+  }
+}
+
+/* === Accessibility === */
+*:focus-visible {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* === Safe area (notch) === */
+@supports (padding: env(safe-area-inset-top)) {
+  .app-header {
+    padding-top: env(safe-area-inset-top);
+    height: calc(var(--header-h) + env(safe-area-inset-top));
+  }
+
+  #results-view .btn-block,
+  #family-results-view .btn-block,
+  #notfound-view .btn-block,
+  #error-view .btn-block {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* =========================================================
+   Suggestions — MD3 chips & cards
+   ========================================================= */
+.suggestions-card > .result-sku-badge {
+  border-bottom: 1px solid var(--md-outline-variant);
+}
+
+.suggestions-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 16px;
+}
+
+/* Card-style suggestion (image + text), refined dark variant. */
+.suggestion-pill {
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: var(--md-surface-container-high);
+  border: 1px solid var(--md-card-border);
+  cursor: pointer;
+  transition: background-color var(--duration-base) var(--md-easing),
+              border-color    var(--duration-base) var(--md-easing),
+              transform       var(--duration-fast) var(--md-easing),
+              box-shadow      var(--duration-base) var(--md-easing);
+  user-select: none;
+  display: flex !important;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  width: calc(50% - 5px);
+  text-align: left;
+  color: var(--md-on-surface);
+  font-family: var(--font);
+}
+
+.suggestion-pill:hover {
+  background: var(--md-surface-container-highest);
+  border-color: var(--md-card-border-hover);
+  box-shadow: var(--md-card-shadow);
+}
+
+.suggestion-pill:active { transform: scale(0.97); }
+
+.suggestion-image-wrap {
+  flex-shrink: 0;
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius-md);
+  background: var(--md-surface-container-low);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--md-card-border);
+}
+
+.suggestion-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.suggestion-placeholder {
+  color: var(--md-on-surface-variant);
+  opacity: 0.5;
+}
+
+@media (max-width: 400px) {
+  .suggestion-pill { width: 100%; }
+}
+
+/* Desktop+: fit up to 4 suggestions per row.
+   3 gaps of 10px between 4 pills → subtract 7.5px per pill. */
+@media (min-width: 768px) {
+  .suggestion-pill { width: calc(25% - 7.5px); }
+}
+
+.suggestion-text-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.suggestion-sku {
+  color: var(--md-on-surface-variant);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.suggestion-name {
+  color: var(--md-on-surface);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.suggestion-price {
+  color: var(--md-on-surface);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.suggestion-price--offer-lower {
+  color: var(--md-error);
+  background: var(--md-error-container);
+  border: 1px solid rgba(var(--md-error-rgb), 0.45);
+  border-radius: var(--radius-pill);
+  padding: 2px 10px;
+  width: fit-content;
+}
+
+.suggestion-price--normal-with-offer {
+  color: var(--md-on-surface-variant);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+.suggestion-price--muted { color: var(--md-on-surface-variant); }
+
+.suggestion-old-price {
+  color: var(--md-on-surface-variant);
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: line-through;
+}
+
+/* "Talle disponible" assist chip — green when item is in your store. */
+.suggestion-size-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 4px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--md-success-container);
+  border: 1px solid rgba(var(--md-success-rgb), 0.4);
+  color: var(--md-success);
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-family: var(--font);
+  letter-spacing: 0.02em;
+  animation: badgePop 0.3s var(--md-easing-spring);
+}
+
+@keyframes badgePop {
+  from { transform: scale(0.6); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+/* In-stock + has-detected-size highlight — green rim and tint
+   so the user can spot the matching alternative at a glance. */
+.suggestion-pill.has-size-stock {
+  border-color: rgba(var(--md-success-rgb), 0.4);
+  background:
+    linear-gradient(135deg, rgba(var(--md-success-rgb), 0.08), transparent),
+    var(--md-surface-container-high);
+}
+
+.suggestion-pill.has-size-stock:hover {
+  border-color: var(--md-success);
+  background:
+    linear-gradient(135deg, rgba(var(--md-success-rgb), 0.16), transparent),
+    var(--md-surface-container-highest);
+  box-shadow: var(--md-card-shadow);
+}
+
+/* === Local selector (home screen) — refined dark filled select === */
+.local-selector-wrap {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: fadeUp 0.3s var(--md-easing);
+}
+
+.local-selector-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--md-on-surface-variant);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding-left: 4px;
+}
+
+.local-selector-label svg {
+  color: var(--md-primary);
+  opacity: 0.95;
+  flex-shrink: 0;
+}
+
+/* Premium dark filled select with thin rim & rounded corners. */
+.local-select {
+  width: 100%;
+  padding: 14px 44px 14px 16px;
+  font-size: 0.95rem;
+  font-family: var(--font);
+  font-weight: 500;
+  background: var(--md-surface-container-high);
+  border: 1px solid var(--md-card-border);
+  border-radius: var(--radius-md);
+  color: var(--md-on-surface);
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: var(--md-chevron-url);
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  transition: background-color var(--duration-base) var(--md-easing),
+              border-color var(--duration-base) var(--md-easing),
+              box-shadow var(--duration-base) var(--md-easing);
+}
+
+.local-select:hover {
+  background: var(--md-surface-container-highest);
+  border-color: var(--md-card-border-hover);
+}
+
+.local-select:focus,
+.local-select:focus-visible {
+  border-color: var(--md-primary);
+  background: var(--md-surface-container-highest);
+  box-shadow: 0 0 0 3px hsla(var(--brand-h), var(--brand-s), var(--brand-l), 0.18);
+}
+
+.local-select option {
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface);
+}
+
+.local-select-alert {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--md-error);
+  background: var(--md-error-container);
+  border: 1px solid rgba(var(--md-error-rgb), 0.32);
+}
+
+.local-select.local-select--error {
+  border-color: var(--md-error);
+}
+
+.local-select.local-select--error:focus {
+  border-color: var(--md-error);
+  box-shadow: 0 0 0 3px rgba(var(--md-error-rgb), 0.18);
+}
+
+/* === Omnisearch input ===
+   Layout: input on the left, square submit button (lupa) glued to
+   its right edge.  The two share a single visual border-rounded
+   container so they read as one search field. */
+.product-search-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+}
+
+.product-search-input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 16px;
+  font-size: 0.95rem;
+  font-family: var(--font);
+  font-weight: 500;
+  background: var(--md-surface-container-high);
+  border: 1px solid var(--md-card-border);
+  border-radius: var(--radius-md);
+  color: var(--md-on-surface);
+  outline: none;
+  transition: background-color var(--duration-base) var(--md-easing),
+              border-color var(--duration-base) var(--md-easing),
+              box-shadow var(--duration-base) var(--md-easing);
+}
+
+.product-search-input::placeholder {
+  color: var(--md-on-surface-variant);
+}
+
+.product-search-input:hover {
+  background: var(--md-surface-container-highest);
+  border-color: var(--md-card-border-hover);
+}
+
+.product-search-input:focus {
+  border-color: var(--md-primary);
+  background: var(--md-surface-container-highest);
+  box-shadow: 0 0 0 3px hsla(var(--brand-h), var(--brand-s), var(--brand-l), 0.18);
+}
+
+/* Square submit button containing the magnifier icon. */
+.product-search-submit {
+  flex-shrink: 0;
+  width: 50px;
+  height: 50px;
+  min-height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  border: 1px solid var(--md-primary);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-family: var(--font);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duration-base) var(--md-easing),
+              border-color var(--duration-base) var(--md-easing),
+              transform var(--duration-fast) var(--md-easing),
+              box-shadow var(--duration-base) var(--md-easing);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset,
+              0 8px 20px -12px rgba(0, 0, 0, 0.7);
+}
+
+.product-search-submit svg { display: block; flex-shrink: 0; }
+
+.product-search-submit:hover {
+  /* Same hover direction as .btn-primary: pull the fill back toward
+     the surface so both filled CTAs respond identically. */
+  background: hsl(var(--brand-h), var(--brand-s),
+                  calc(var(--brand-l) - 4%));
+  border-color: hsl(var(--brand-h), var(--brand-s),
+                  calc(var(--brand-l) - 4%));
+}
+
+.product-search-submit:active { transform: scale(0.95); }
+
+.product-search-submit:focus-visible {
+  outline: none;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.22) inset,
+              0 8px 20px -12px rgba(0, 0, 0, 0.7),
+              0 0 0 3px var(--md-surface),
+              0 0 0 5px var(--md-on-surface);
+}
+
+.product-search-submit:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.product-search-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+  margin-top: 12px;
+  /* Scrollable when there are many hits — keeps the home screen short
+     instead of pushing the rest of the UI off-screen. The cap is
+     viewport-relative so it shrinks naturally on small phones.
+     The padding-right reserves room for the scrollbar so hit rows don't
+     visually shift when the scrollbar appears. */
+  padding: 0 8px 0 0;
+  max-height: min(420px, 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: none;
+  background: transparent;
+}
+
+/* Custom scrollbar — match the surface so it doesn't scream against the
+   dark/light theme. WebKit/Blink only; Firefox uses scrollbar-color. */
+.product-search-results::-webkit-scrollbar {
+  width: 6px;
+}
+.product-search-results::-webkit-scrollbar-thumb {
+  background: var(--md-card-border);
+  border-radius: 3px;
+}
+.product-search-results::-webkit-scrollbar-thumb:hover {
+  background: var(--md-card-border-hover, var(--md-on-surface-variant));
+}
+.product-search-results {
+  scrollbar-width: thin;
+  scrollbar-color: var(--md-card-border) transparent;
+}
+
+.product-search-empty {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 8px 4px;
+  text-align: center;
+  color: var(--md-on-surface-variant);
+  font-size: 0.85rem;
+}
+
+.product-search-results .suggestion-pill.product-search-hit {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  gap: 10px;
+  padding: 10px;
+}
+
+.product-search-results .suggestion-pill.product-search-hit .suggestion-image-wrap {
+  width: 48px;
+  height: 48px;
+}
+
+.product-search-results .suggestion-pill.product-search-hit .suggestion-name {
+  font-size: 0.82rem;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.product-search-results .suggestion-pill.product-search-hit .suggestion-sku {
+  font-size: 0.7rem;
+}
+
+/* === No-local-stock variant — orange tint: "hay stock pero en otros
+   locales", para que el usuario lo identifique rápido y sepa que no
+   está disponible en su tienda actual. */
+.suggestion-pill.no-local-stock {
+  border-color: rgba(var(--md-warning-rgb), 0.32);
+  background:
+    linear-gradient(135deg, rgba(var(--md-warning-rgb), 0.06), transparent),
+    var(--md-surface-container-high);
+}
+
+.suggestion-pill.no-local-stock:hover {
+  border-color: var(--md-warning);
+  background:
+    linear-gradient(135deg, rgba(var(--md-warning-rgb), 0.14), transparent),
+    var(--md-surface-container-highest);
+}
+
+.suggestion-size-badge--warn {
+  background: var(--md-warning-container) !important;
+  border-color: rgba(var(--md-warning-rgb), 0.4) !important;
+  color: var(--md-warning) !important;
+}
+
+/* =========================================================
+   Image modal — MD3 dialog
+   ========================================================= */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(var(--md-scrim-rgb), 0.78);
+  backdrop-filter: blur(12px) saturate(120%);
+  -webkit-backdrop-filter: blur(12px) saturate(120%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-base) var(--md-easing);
+}
+
+.modal-overlay:not(.hidden) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-overlay.hidden { display: none; }
+
+.modal-content {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  background: var(--md-surface-container-high);
+  border: 1px solid var(--md-card-border);
+  border-radius: var(--radius-2xl);
+  padding: 8px;
+  box-shadow: var(--md-card-shadow);
+  transform: scale(0.9);
+  transition: transform var(--duration-base) var(--md-easing-spring);
+}
+
+.modal-overlay:not(.hidden) .modal-content { transform: scale(1); }
+
+.modal-content img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius-xl);
+  object-fit: contain;
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: -52px;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  background: var(--md-surface-container-highest);
+  border: 1px solid var(--md-card-border);
+  border-radius: 50%;
+  color: var(--md-on-surface);
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--duration-base) var(--md-easing),
+              transform var(--duration-fast) var(--md-easing);
+  box-shadow: var(--md-card-shadow);
+}
+
+.modal-close-btn:hover {
+  background: var(--md-surface-bright);
+  border-color: var(--md-card-border-hover);
+}
+
+.modal-close-btn:active { transform: scale(0.9); }
+
+/* =========================================================
+   Form-style modal (Change Password)
+   Reuses .modal-overlay + .modal-content but adapts padding
+   and child layout for inputs/buttons instead of an image.
+   ========================================================= */
+.modal-content--form {
+  padding: 24px 22px 20px;
+  display: flex;
+  flex-direction: column;
+  /* No flex `gap` between fields — each .local-selector-wrap inside this
+     modal manages its own bottom margin. Title/buttons still need a small
+     gap so they don't collapse against the first/last field. */
+  gap: 8px;
+}
+
+.modal-form-title {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--md-on-surface);
+}
+
+.modal-content--form .local-selector-wrap {
+  width: 100%;
+  /* Override the home/login wrap rhythm: inside the modal we don't want the
+     wrap's own internal `gap` between label and input — they're meant to
+     read as a tight group with the hint glued to the input. The breathing
+     room between fields comes from the wrap's own bottom margin, not the
+     modal's flex `gap`. */
+  gap: 0;
+  margin-bottom: 15px;
+}
+
+.modal-content--form input[type="text"],
+.modal-content--form input[type="email"],
+.modal-content--form input[type="password"] {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 1rem;
+  background: var(--md-surface-container);
+  border: 1px solid var(--md-card-border);
+  border-radius: var(--radius-md, 8px);
+  color: var(--md-on-surface);
+}
+
+.modal-content--form input[type="text"]::placeholder,
+.modal-content--form input[type="email"]::placeholder,
+.modal-content--form input[type="password"]::placeholder {
+  color: var(--md-on-surface-variant);
+}
+
+.modal-content--form input[type="text"]:focus,
+.modal-content--form input[type="email"]:focus,
+.modal-content--form input[type="password"]:focus {
+  outline: none;
+  border-color: var(--md-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-primary) 25%, transparent);
+}
+
+/* Hint sits visually attached to the input above. */
+.cp-hint {
+  margin: 2px 10px 0;
+  font-size: 0.78rem;
+  color: var(--md-on-surface-variant, #888);
+}
+
+.cp-error {
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--md-error, #d32f2f) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--md-error, #d32f2f) 50%, transparent);
+  color: var(--md-error, #d32f2f);
+  border-radius: var(--radius-md, 8px);
+  font-size: 0.88rem;
+}
+
+.cp-success {
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--md-primary) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--md-primary) 50%, transparent);
+  color: var(--md-primary);
+  border-radius: var(--radius-md, 8px);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.cp-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.cp-actions .btn {
+  min-width: 110px;
+}
+
+/* Forgot-password link below the login form. Subtle text button — not a
+   primary CTA. Centered, picks up the brand color on hover/focus. */
+.forgot-password-link {
+  background: none;
+  border: none;
+  padding: 6px 8px;
+  margin-top: -4px;
+  font-size: 0.88rem;
+  color: var(--md-on-surface-variant, #888);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color var(--duration-base) var(--md-easing);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.forgot-password-link:hover,
+.forgot-password-link:focus-visible {
+  color: var(--md-on-surface);
+  outline: none;
+}
+
+/* Intro paragraph inside the forgot-password modal. Sits right below the
+   title with a slightly muted color so the email input is the visual
+   focus. */
+.fp-intro {
+  margin: 0 0 6px;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: var(--md-on-surface-variant, #888);
+}
+
+/* =========================================================
+   Dashboard — MD3 cards on tonal surface
+   ========================================================= */
+#dashboard-screen {
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--md-surface);
+}
+
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+}
+
+.dashboard-back-btn { flex-shrink: 0; }
+
+.dashboard-header-title {
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--md-on-surface);
+}
+
+.dashboard-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 12px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dashboard-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* Allow the custom-range editor to wrap below on narrow viewports while
+     keeping the label/select together on the first row. */
+  flex-wrap: wrap;
+}
+
+.dashboard-days-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--md-on-surface-variant);
+}
+
+/* Preset buttons row above the always-visible custom range editor.
+   Wraps to a new line on narrow screens. */
+.dashboard-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1 1 auto;
+}
+
+.dashboard-preset-btn {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  font-family: inherit;
+  background: var(--md-surface-container-high);
+  border: 1px solid var(--md-card-border);
+  border-radius: var(--radius-pill, 999px);
+  color: var(--md-on-surface);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--md-easing),
+              border-color var(--duration-fast) var(--md-easing),
+              color var(--duration-fast) var(--md-easing);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dashboard-preset-btn:hover {
+  background: var(--md-surface-container-highest);
+  border-color: var(--md-card-border-hover);
+}
+
+.dashboard-preset-btn--active {
+  background: var(--md-primary);
+  border-color: var(--md-primary);
+  color: var(--md-on-primary);
+}
+
+.dashboard-preset-btn--active:hover {
+  /* Keep the active styling on hover; the contrast already conveys interactivity. */
+  background: var(--md-primary);
+  border-color: var(--md-primary);
+}
+
+/* =========================================================
+   Dashboard — custom date range
+   Hidden until the period <select> goes to "Período personalizado".
+   Wraps under the select on its own row so it doesn't squeeze the
+   selector on narrow screens.
+   ========================================================= */
+/* Mobile-first: plain block flow so each field stacks full-width, one
+   on top of the other (iOS date inputs misrender inside the wrapped
+   flex row on narrow screens). The side-by-side flex layout only
+   applies from 561px up — see the media query below. */
+.dashboard-custom-range {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 12px;
+  background: var(--md-surface-container);
+  border: 1px solid var(--md-card-border);
+  border-radius: var(--radius-lg, 12px);
+}
+
+.dashboard-range-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dashboard-range-field + .dashboard-range-field { margin-top: 10px; }
+
+.dashboard-range-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--md-on-surface-variant);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.dashboard-range-input {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 0.95rem;
+  /* Use the same surface tone as the cards' inner surfaces, so the field
+     blends with the surrounding container both in dark and light themes. */
+  background: var(--md-surface-container-high);
+  border: 1px solid var(--md-card-border);
+  border-radius: var(--radius-md, 8px);
+  color: var(--md-on-surface);
+  /* Native date pickers vary wildly per browser; keep ours predictable. */
+  font-family: inherit;
+  /* Tells WebKit/Blink which color scheme to render the picker chrome in
+     (the calendar icon, the popup itself). Without this, Chrome shows a
+     dark icon on dark backgrounds and the calendar is invisible. */
+  color-scheme: light dark;
+}
+
+/* Calendar icon — light theme keeps it default (dark on light). Dark theme
+   inverts it to white so it stays visible against the dark input. The
+   ::-webkit-calendar-picker-indicator pseudo-element is WebKit/Blink only
+   (covers Chrome, Edge, Safari, Brave). Firefox uses color-scheme above. */
+:root[data-theme="dark"] .dashboard-range-input::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  opacity: 0.85;
+}
+
+:root[data-theme="light"] .dashboard-range-input::-webkit-calendar-picker-indicator {
+  filter: none;
+  opacity: 0.7;
+}
+
+.dashboard-range-input:hover {
+  background: var(--md-surface-container-highest);
+  border-color: var(--md-card-border-hover);
+}
+
+.dashboard-range-input:focus {
+  outline: none;
+  border-color: var(--md-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-primary) 25%, transparent);
+}
+
+.dashboard-range-apply {
+  /* Stacked layout: full-width button below the two date fields. */
+  width: 100%;
+  margin-top: 12px;
+}
+
+.dashboard-range-hint {
+  margin: 10px 0 0;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  background: color-mix(in srgb, var(--md-error, #d32f2f) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--md-error, #d32f2f) 50%, transparent);
+  color: var(--md-error, #d32f2f);
+  border-radius: var(--radius-md, 8px);
+}
+
+/* Wider screens: Desde / Hasta / Aplicar share one row again. */
+@media (min-width: 561px) {
+  .dashboard-custom-range {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+  }
+
+  .dashboard-range-field {
+    flex: 1 1 140px;
+    min-width: 130px;
+  }
+
+  .dashboard-range-field + .dashboard-range-field { margin-top: 0; }
+
+  .dashboard-range-apply {
+    /* Sits flush with the bottom of the inputs. */
+    width: auto;
+    margin-top: 0;
+    align-self: flex-end;
+    flex-shrink: 0;
+  }
+
+  .dashboard-range-hint {
+    flex-basis: 100%;
+    margin: 0;
+  }
+}
+
+.dashboard-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px;
+  color: var(--md-on-surface-variant);
+}
+
+.dashboard-error {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--md-error-container);
+  border: 1px solid rgba(var(--md-error-rgb), 0.32);
+  color: var(--md-error);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.dashboard-panels {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+/* Totals row — wrapper that hosts the three KPI cards. Mobile-first:
+   stacks in a single column. Desktop override (in the media query
+   below) flips it to 3 columns. The wrapper itself is also a child of
+   .dashboard-panels and on desktop spans the full width via
+   `grid-column: 1 / -1` (set in the same media query). */
+.dashboard-totals-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+/* KPI card — same chrome as a regular dashboard-card plus a faint
+   tonal wash from the top so the three headline numbers read as a
+   distinct tier above the list panels. */
+.dashboard-card--kpi {
+  background:
+    linear-gradient(180deg, rgba(var(--md-tonal-state-rgb), 0.03), transparent 65%),
+    var(--md-surface-container);
+}
+
+/* Two columns on desktops where there's plenty of horizontal room.
+   `align-items: start` keeps each card at its natural height so a card
+   with few rows doesn't stretch to match the tallest neighbor. */
+@media (min-width: 900px) {
+  .dashboard-panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
+  }
+
+  /* The KPI row (Usos totales / Escaneos / Búsquedas) spans the full width
+     of the dashboard grid so the two-column rows below pair up cleanly:
+       Row 1: Totales | Escaneos | Búsquedas
+       Row 2: Usos por tienda    | Usuarios más activos
+       Row 3: Talles más buscados | SKUs más consultados
+     Internally it goes from 1 col (mobile) to 3 cols (desktop). */
+  .dashboard-totals-row {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.dashboard-card {
+  background: var(--md-surface-container);
+  border: 1px solid var(--md-card-border);
+  border-radius: var(--radius-xl);
+  padding: 20px 22px;
+  box-shadow: var(--md-card-shadow);
+}
+
+.dashboard-card-title {
+  margin: 0 0 12px;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--md-on-surface-variant);
+  font-weight: 700;
+}
+
+.dashboard-stat-big {
+  margin: 0;
+  font-size: 2.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-on-surface);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.dashboard-stat-sub {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  color: var(--md-on-surface-variant);
+}
+
+.dashboard-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dashboard-list-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--md-surface-container-high);
+  border: 1px solid var(--md-card-border);
+  border-radius: var(--radius-md);
+  font-size: 0.88rem;
+}
+
+.dashboard-list-rank {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--md-primary);
+  min-width: 1.5rem;
+}
+
+.dashboard-list-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--md-on-surface);
+}
+
+/* Monospace variant for SKU codes (top-SKU panel). Reads better than the
+   default proportional font when comparing alphanumeric tokens like
+   "0D3HY28" vs "0D3HZ12". */
+.dashboard-list-label--mono {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+}
+
+.dashboard-list-value {
+  flex-shrink: 0;
+  font-weight: 700;
+  color: var(--md-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-list-empty {
+  color: var(--md-on-surface-variant);
+  font-size: 0.85rem;
+  padding: 8px 0;
+}
+
+/* "Ver más / Ver menos" toggle that appears at the bottom of any list with
+   more than the preview count of rows. The toggle is itself a <li> so the
+   parent <ul>'s flex gap rhythms with the items above. */
+.dashboard-list-toggle {
+  display: flex;
+  justify-content: center;
+  padding: 0;
+  margin-top: 2px;
+  list-style: none;
+}
+
+.dashboard-list-toggle-btn {
+  background: transparent;
+  border: none;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--md-primary);
+  cursor: pointer;
+  border-radius: var(--radius-md, 8px);
+  transition: background-color var(--duration-fast) var(--md-easing);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dashboard-list-toggle-btn:hover,
+.dashboard-list-toggle-btn:focus-visible {
+  background: color-mix(in srgb, var(--md-primary) 12%, transparent);
+  outline: none;
+}
+
+/* =========================================================
+   Hamburger menu — MD3 floating menu
+   ========================================================= */
+#home-screen { position: relative; }
+
+.hamburger-menu {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 600;
+  pointer-events: auto;
+}
+
+.hamburger-btn {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--md-surface-container-high);
+  border: 1px solid var(--md-card-border);
+  border-radius: 50%;
+  color: var(--md-on-surface);
+  cursor: pointer;
+  transition: background-color var(--duration-base) var(--md-easing),
+              border-color var(--duration-base) var(--md-easing),
+              transform var(--duration-fast) var(--md-easing);
+  -webkit-tap-highlight-color: transparent;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  position: relative;
+  z-index: 601;
+}
+
+.hamburger-btn:hover {
+  background: var(--md-surface-container-highest);
+  border-color: var(--md-card-border-hover);
+}
+
+.hamburger-btn:active { transform: scale(0.92); }
+
+/* =========================================================
+   Public-mode theme switch
+   Replaces the hamburger menu in no-login (/<slug>) sessions.
+   Wraps the same .theme-switch component used in the authenticated
+   hamburger so the two modes share one visual language.
+   ========================================================= */
+.public-theme-toggle {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 600;
+  pointer-events: auto;
+}
+
+.public-theme-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.public-theme-switch-btn:focus-visible {
+  outline: none;
+}
+
+.public-theme-switch-btn:focus-visible .theme-switch-track {
+  border-color: var(--md-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-primary) 30%, transparent);
+}
+
+/* aria-checked='true' = dark mode is the "on" state, mirroring the
+   authenticated theme button's behavior. */
+.public-theme-switch-btn[aria-checked="true"] .theme-switch-track {
+  background: var(--md-primary);
+  border-color: var(--md-primary);
+}
+
+.public-theme-switch-btn[aria-checked="true"] .theme-switch-thumb {
+  background: var(--md-on-primary);
+  color: var(--md-primary);
+  transform: translateX(20px);
+}
+
+.public-theme-switch-btn:active .theme-switch-thumb {
+  transform: scale(1.06) translateX(0);
+}
+
+.public-theme-switch-btn[aria-checked="true"]:active .theme-switch-thumb {
+  transform: scale(1.06) translateX(20px);
+}
+
+/* =========================================================
+   Findy brand logo — theme-aware swap on the login screen
+   Two PNG variants in the markup; CSS reveals the right one
+   based on [data-theme] applied to <html> by theme.js.
+   ========================================================= */
+.findy-logo                                    { display: none; }
+:root[data-theme="dark"]  .findy-logo-dark     { display: inline-block; }
+:root[data-theme="light"] .findy-logo-light    { display: inline-block; }
+
+.hamburger-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 220px;
+  background: var(--md-surface-container-high);
+  border: 1px solid var(--md-card-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--md-card-shadow);
+  overflow: hidden;
+  animation: menuSlideDown 0.2s var(--md-easing);
+  z-index: 602;
+}
+
+@keyframes menuSlideDown {
+  from { opacity: 0; transform: translateY(-8px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0)    scale(1); }
+}
+
+.hamburger-dropdown.hidden { display: none !important; }
+
+.hamburger-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: transparent;
+  border: none;
+  color: var(--md-on-surface);
+  font-family: var(--font);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--md-easing);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hamburger-item:hover  { background: var(--md-surface-container-highest); }
+.hamburger-item:active { background: var(--md-surface-bright); }
+
+.hamburger-item + .hamburger-item {
+  border-top: 1px solid var(--md-card-border);
+}
+
+.hamburger-item svg {
+  flex-shrink: 0;
+  color: var(--md-primary);
+  opacity: 0.9;
+}
+
+.hamburger-item.hidden { display: none !important; }
+
+.hamburger-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 599;
+  background: transparent;
+}
+
+.hamburger-overlay.hidden { display: none !important; }
+
+
+/* =========================================================
+   Theme transition — soft crossfade when the user toggles.
+   We fade only background/color/border tokens (no layout
+   churn) so the switch reads as a single confident move
+   rather than a snap.
+   ========================================================= */
+body,
+.app-header,
+.scan-hint,
+.modal-overlay,
+.modal-content,
+.dashboard-card,
+.dashboard-list-item,
+.result-card,
+.suggestions-card,
+.result-sku-badge,
+.result-sku-img,
+.result-short-description,
+.stock-table th,
+.stock-table td,
+.product-search-input,
+.local-select,
+.local-select-sm,
+.size-edit-select,
+.suggestion-pill,
+.suggestion-image-wrap,
+.hamburger-btn,
+.hamburger-dropdown,
+.hamburger-item {
+  transition-property: background-color, color, border-color, box-shadow;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--md-easing);
+}
+
+/* Don't apply the global crossfade if the user prefers reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  body,
+  .app-header,
+  .scan-hint,
+  .modal-overlay,
+  .modal-content,
+  .dashboard-card,
+  .dashboard-list-item,
+  .result-card,
+  .suggestions-card,
+  .result-sku-badge,
+  .result-sku-img,
+  .result-short-description,
+  .stock-table th,
+  .stock-table td,
+  .product-search-input,
+  .local-select,
+  .local-select-sm,
+  .size-edit-select,
+  .suggestion-pill,
+  .suggestion-image-wrap,
+  .hamburger-btn,
+  .hamburger-dropdown,
+  .hamburger-item {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* =========================================================
+   Theme toggle (switch) — lives in the hamburger dropdown.
+   MD3 switch shape: 52×32 track, 28×28 thumb that slides between
+   ends and carries a small icon mirroring the active scheme.
+   ========================================================= */
+.hamburger-item--theme {
+  justify-content: flex-start;
+  cursor: pointer;
+}
+
+.hamburger-item--theme .theme-icon-sun {
+  flex-shrink: 0;
+  color: var(--md-primary);
+  opacity: 0.9;
+}
+
+.hamburger-item--theme .theme-label {
+  flex: 1;
+  text-align: left;
+}
+
+.theme-switch {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+}
+
+.theme-switch-track {
+  position: relative;
+  display: inline-block;
+  width: 52px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+  background: var(--md-surface-container-highest);
+  border: 2px solid var(--md-outline);
+  transition: background-color var(--duration-base) var(--md-easing),
+              border-color var(--duration-base) var(--md-easing);
+}
+
+.theme-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--md-outline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--md-surface-container-highest);
+  transition: transform var(--duration-base) var(--md-easing),
+              background-color var(--duration-base) var(--md-easing),
+              color var(--duration-base) var(--md-easing);
+}
+
+/* Show only the icon matching the current resolved scheme. */
+.theme-switch-icon { display: none; }
+
+:root[data-theme="dark"] .theme-switch-icon-dark { display: block; }
+:root[data-theme="light"] .theme-switch-icon-light { display: block; }
+
+/* Checked = dark mode is the "on" state. The button uses
+   aria-checked which we mirror via CSS for visual state. */
+.hamburger-item--theme[aria-checked="true"] .theme-switch-track {
+  background: var(--md-primary);
+  border-color: var(--md-primary);
+}
+
+.hamburger-item--theme[aria-checked="true"] .theme-switch-thumb {
+  background: var(--md-on-primary);
+  color: var(--md-primary);
+  transform: translateX(20px);
+}
+
+/* Subtle press feedback on the whole row. */
+.hamburger-item--theme:active .theme-switch-thumb {
+  transform: scale(1.06) translateX(0);
+}
+
+.hamburger-item--theme[aria-checked="true"]:active .theme-switch-thumb {
+  transform: scale(1.06) translateX(20px);
+}
+
+.hamburger-item--theme:focus-visible {
+  outline: none;
+  background: var(--md-surface-container-highest);
+  box-shadow: inset 0 0 0 2px var(--md-primary);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   PUBLIC PRODUCT CARD (no-login slug sessions)
+   E-commerce-style layout that replaces the seller size×store table:
+   big image + name/price on the right + size squares coloured by availability.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* Shares the 720px reading container used by the scan-again CTA
+   (width: calc(100% - 24px) → 12px gutters on mobile, centered cap
+   on desktop) so the whole public view aligns to one column. */
+.pub-product-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+  width: calc(100% - 24px);
+  max-width: 720px;
+  margin: 12px auto 16px;
+  /* Same entrance the rest of the app uses, so the customer card arrives
+     instead of popping after the scan resolves. */
+  animation: fadeUp 0.4s var(--md-easing);
+}
+
+.pub-product-image-col {
+  flex: 1 1 260px;
+  max-width: 340px;
+}
+
+.pub-product-image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  /* Token-driven neutral plate so the photo sits on a clean surface
+     that follows the active scheme (near-white on light, dark gray on
+     OLED) instead of a hard-coded cream that clashed with the
+     monochrome canvas. Kept square for the e-commerce look. */
+  background: var(--md-surface-bright);
+  border: 1px solid var(--md-card-border);
+  border-radius: var(--radius-md);
+  cursor: zoom-in;
+  display: block;
+  transition: transform var(--duration-base) var(--md-easing),
+              box-shadow var(--duration-base) var(--md-easing);
+}
+
+/* Hover lift only on the real (clickable) photo — hints the tap-to-zoom
+   affordance. The placeholder never reacts. */
+.pub-product-image:not(.pub-product-image--placeholder):hover {
+  transform: scale(1.02);
+  box-shadow: var(--md-card-shadow);
+}
+
+.pub-product-image--placeholder {
+  cursor: default;
+  background: var(--md-surface-container-low);
+}
+
+/* Rhythm via explicit margins (not a uniform gap): name+SKU read as
+   one tight identity group, price gets its own moment, and the sizes
+   block — the answer the customer came for — gets the largest break. */
+.pub-product-info-col {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+.pub-product-name {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--md-on-surface);
+  margin: 0;
+}
+
+.pub-product-sku {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  color: var(--md-on-surface-variant);
+  margin: 6px 0 0;
+}
+
+/* Real product description on the public card (muted, below the price). */
+.pub-product-description {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--md-on-surface-variant);
+  margin: 10px 0 0;
+}
+
+.pub-product-prices {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+/* No price for this product: don't leave a phantom gap. */
+.pub-product-prices:empty { display: none; }
+
+.pub-product-price--normal {
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-on-surface);
+}
+
+/* When an offer exists, strike the original price. Full-contrast
+   variant color (no opacity wash): the struck price still carries
+   information and must stay ≥3:1 on the light surface. */
+.pub-product-prices--has-offer .pub-product-price--normal {
+  color: var(--md-on-surface-variant);
+  text-decoration: line-through;
+  font-weight: 600;
+}
+
+/* Offer chip rides the semantic error/offer red, which the token
+   layer already deepens for light mode (#EF4444 dark / #B91C1C light)
+   instead of a hardcoded theme-blind red. */
+.pub-product-price--offer {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--md-on-error);
+  background: var(--md-error);
+  border-radius: var(--radius-sm);
+  padding: 4px 10px;
+}
+
+/* Sizes block — the availability answer; biggest break above it. */
+.pub-sizes {
+  margin-top: 24px;
+}
+
+.pub-sizes-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--md-on-surface-variant);
+  margin: 0 0 8px;
+}
+
+.pub-sizes-empty {
+  color: var(--md-on-surface-variant);
+  margin: 0;
+}
+
+.pub-sizes-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Staggered entrance: the size grid is the answer the customer scanned for,
+   so the chips ripple in left-to-right (--i is set per chip in JS). At ~30ms
+   a step, even a full shoe run (~16 sizes) stays under ~500ms. Reuses the
+   app-wide fadeUp; reduced-motion zeroes the delay via the global guard. */
+.pub-size {
+  animation: fadeUp 0.32s var(--md-easing) both;
+  animation-delay: calc(var(--i, 0) * 30ms);
+}
+
+.pub-size {
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  border: 2px solid transparent;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+/* IN-STORE (local): a white plate with dark ink text + border. The only
+   high-contrast state, identical in light and dark, so the sizes available
+   where the customer is pop the hardest. */
+.pub-size--here {
+  background: #ffffff;
+  color: #1f1f1f;
+  border-color: #1f1f1f;
+}
+
+/* ANOTHER BRANCH: a flat gray chip with deliberately low text/background
+   contrast so it reads as muted / "disabled" — available, but not here.
+   Borderless so it never reads as a strong outlined box. Dark canvas vs
+   light page each get their own gray pair. */
+.pub-size--elsewhere {
+  background: #2a2a2e;
+  color: #6f6f6f;
+  border-color: transparent;
+}
+
+:root[data-theme="light"] .pub-size--elsewhere {
+  background: #eaeaea;
+  color: #9b9b9b;
+}
+
+/* NO STOCK anywhere: the faintest tier — even lower contrast than another
+   branch — so the availability order reads here > elsewhere > none. */
+.pub-size--none {
+  background: #2a2a2e;
+  color: #515151;
+  border-color: transparent;
+}
+
+:root[data-theme="light"] .pub-size--none {
+  background: #eaeaea;
+  color: #c2c2c2;
+}
+
+/* The single deliberate accent: a thin ring marks the size the customer
+   scanned (their current selection). Layers over any availability state. */
+.pub-size--detected {
+  outline: 2px solid var(--md-info);
+  outline-offset: 2px;
+}
+
+/* Legend */
+.pub-sizes-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.pub-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--md-on-surface-variant);
+}
+
+.pub-legend-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-xs);
+  border: 2px solid transparent;
+  display: inline-block;
+}
+
+.pub-legend-swatch--here {
+  background: #ffffff;
+  border-color: #1f1f1f;
+}
+
+.pub-legend-swatch--elsewhere {
+  background: #2a2a2e;
+  border-color: transparent;
+}
+
+:root[data-theme="light"] .pub-legend-swatch--elsewhere {
+  background: #eaeaea;
+}
+
+.pub-legend-swatch--detected {
+  border-color: var(--md-outline-variant);
+  outline: 2px solid var(--md-info);
+  outline-offset: 1px;
+}
+
+@media (max-width: 720px) {
+  .pub-product-card { gap: 16px; }
+  .pub-product-name { font-size: 1.25rem; }
+
+  /* On phones (including wide / landscape / foldables) the card stacks
+     and the photo runs the full width of the column — edge to edge —
+     instead of sitting capped and left-stuck in a two-column row. It
+     stays a complete 1:1 square via the base rule. */
+  .pub-product-image-col {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+
+/* ── Public full stock table (collapsible, no quantities) ───────────────── */
+
+/* Same 720px column as the product card above it. */
+.pub-full-table-wrap {
+  width: calc(100% - 24px);
+  max-width: 720px;
+  margin: 0 auto 16px;
+  /* Follows the product card in slightly after it, so the view settles
+     top-to-bottom instead of everything arriving at once. */
+  animation: fadeUp 0.4s var(--md-easing) 0.06s both;
+}
+
+.pub-full-table-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--md-surface-container-high);
+  border: 1px solid var(--md-card-border);
+  border-radius: var(--radius-md);
+  color: var(--md-on-surface);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duration-base) var(--md-easing),
+              border-color var(--duration-base) var(--md-easing),
+              border-radius var(--duration-base) var(--md-easing);
+}
+
+.pub-full-table-toggle:hover {
+  background: var(--md-surface-container-highest);
+  border-color: var(--md-card-border-hover);
+}
+
+/* Open: the button becomes the table's head. Square off its bottom
+   corners so the panel below fuses to it as one continuous surface
+   growing out of the button. The kept bottom border doubles as the
+   header divider above the table rows. */
+.pub-full-table-toggle.is-open {
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.pub-full-table-chevron {
+  transition: transform var(--duration-fast) var(--md-easing);
+  font-size: 0.9rem;
+  color: var(--md-on-surface-variant);
+}
+
+.pub-full-table-toggle.is-open .pub-full-table-chevron {
+  transform: rotate(180deg);
+}
+
+.pub-full-table-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--duration-base) var(--md-easing);
+}
+
+.pub-full-table-panel.is-open {
+  grid-template-rows: 1fr;
+}
+
+.pub-full-table-panel-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.pub-full-table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--md-card-border);
+  /* No top border + square top corners: the scroll fuses to the
+     button's open (squared, border-less) bottom edge so the table
+     looks like it grows out of the button. */
+  border-top: none;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+
+.pub-full-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.85rem;
+}
+
+.pub-full-table th,
+.pub-full-table td {
+  padding: 8px 10px;
+  text-align: center;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--md-card-border);
+}
+
+.pub-full-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface-variant);
+  font-weight: 700;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.pub-full-table-corner,
+.pub-full-table-branch {
+  text-align: left;
+  position: sticky;
+  left: 0;
+  background: var(--md-surface-container);
+  font-weight: 600;
+  color: var(--md-on-surface);
+}
+
+.pub-full-table thead .pub-full-table-corner {
+  background: var(--md-surface-container-high);
+  z-index: 1;
+}
+
+/* The linked branch row is the one the customer cares about most, so it
+   carries the single accent: a soft info-blue wash (--md-info already means
+   "tu local / lo tuyo" across the app). The ink frame the user asked for
+   stays for definition; the sticky branch cell needs an OPAQUE blue tint or
+   the wash would vanish under it while scrolling horizontally. */
+.pub-full-table-row--here {
+  background: var(--md-info-container);
+  /* A clean 1px ink frame around the current-store row. Using outline (not
+     a collapsed border) sidesteps border-collapse conflicts with the header
+     and neighbouring cells, and the negative offset draws it just inside the
+     row so it reads as a crisp box and never gets clipped by the scroller.
+     --md-primary is #1f1f1f in light mode and the ink in dark, so the frame
+     stays visible on the black canvas too. */
+  outline: 1px solid var(--md-primary);
+  outline-offset: -1px;
+}
+
+.pub-full-table-row--here .pub-full-table-branch {
+  color: var(--md-info);
+  font-weight: 700;
+  background: color-mix(in srgb, var(--md-surface-container), var(--md-info) 14%);
+}
+
+/* Available in YOUR store — the relevant answer the customer scanned for, so
+   the tick rides the info-blue accent and weight. Elsewhere/none stay
+   neutral so only "here" pulls the eye. */
+.pub-cell--here { color: var(--md-info); font-weight: 700; }
+.pub-cell--yes  { color: var(--md-on-surface-variant); font-weight: 600; }
+.pub-cell--no   { color: var(--md-outline); opacity: 0.4; }
+
+/* ── Public (slug) atmosphere ──────────────────────────────────────────────
+   Carry the home screen's monochrome atmosphere (faint tonal glow bleeding
+   from the top + a dot grid that fades toward center) into the scan/result
+   screen so the customer-facing flow reads as one continuous surface instead
+   of a flat panel. Scoped to body.findy-public so the seller scanner stays
+   plain. Same gradients and tokens as .pin-container, so both schemes resolve
+   correctly (white on dark, black on light). */
+body.findy-public #scanner-screen {
+  position: relative;
+  isolation: isolate;
+}
+
+body.findy-public #scanner-screen::before,
+body.findy-public #scanner-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+body.findy-public #scanner-screen::before {
+  background: radial-gradient(ellipse 90% 55% at 50% -12%,
+              rgba(var(--md-tonal-state-rgb), 0.07),
+              transparent 70%);
+}
+
+body.findy-public #scanner-screen::after {
+  background-image: radial-gradient(
+              rgba(var(--md-tonal-state-rgb), 0.10) 1px,
+              transparent 1.5px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 55% at 50% -5%,
+              black, transparent 78%);
+  mask-image: radial-gradient(ellipse 80% 55% at 50% -5%,
+              black, transparent 78%);
+}
+
+/* Full-screen public-link error (invalid slug / disabled link).
+   Rendered by _renderPublicError(); token-driven so it follows the
+   active light/dark scheme instead of hardcoding OLED black. */
+.public-error-screen {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px;
+  background: var(--md-surface);
+  color: var(--md-on-surface);
+  text-align: center;
+}
+
+.public-error-screen h1 {
+  font-size: 1.2rem;
+  margin: 0;
+}
+
+.public-error-screen p {
+  margin: 0;
+  color: var(--md-on-surface-variant);
+  max-width: 36ch;
+}
+
+/* Seller/admin family table: highlight the branch the user is positioned at
+   (selected store), which is also pinned to the top of the table. */
+.family-table tr.branch-row--current {
+  background: rgba(var(--md-tonal-state-rgb), 0.08);
+}
+
+.family-table tr.branch-row--current .branch-name-cell {
+  font-weight: 800;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   HOME — "¿Tenés una sugerencia?" entry point
+   Subtle, muted link under the omnisearch box. Authenticated sellers/admins
+   only (hidden in public-link mode).
+   ───────────────────────────────────────────────────────────────────────── */
+.home-suggestion-link {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  opacity: 0.75;
+  transition: opacity var(--duration-base, 0.2s) ease,
+              color var(--duration-base, 0.2s) ease;
+}
+
+.home-suggestion-link:hover,
+.home-suggestion-link:focus-visible {
+  opacity: 1;
+  color: var(--text-secondary);
+  text-decoration: underline;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   BOOT SPLASH
+   White full-screen cover shown on first paint until Firebase resolves the
+   session, so the login form never flashes for already-logged-in users.
+   auth-gate.js adds .boot-splash--hidden to fade it out, then removes it.
+   ───────────────────────────────────────────────────────────────────────── */
+
+#boot-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  opacity: 1;
+  transition: opacity 0.25s ease;
+}
+
+#boot-splash.boot-splash--hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.boot-spinner {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 4px solid rgba(0, 0, 0, 0.12);
+  border-top-color: rgba(0, 0, 0, 0.55);
+  animation: boot-spin 0.7s linear infinite;
+}
+
+@keyframes boot-spin {
+  to { transform: rotate(360deg); }
+}

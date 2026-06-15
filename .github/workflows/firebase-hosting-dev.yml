@@ -1,0 +1,34 @@
+# Deploys the dev branch frontend to a fixed Firebase Hosting PREVIEW CHANNEL
+# named "dev" — a separate URL (https://findy-7c692--dev-<hash>.web.app) that
+# never touches the live site. The live channel only deploys from main
+# (firebase-hosting-deploy.yml).
+#
+# The channel expires after 30 days of no deploys; every push to dev renews it.
+# First run (or manual redeploy): Actions tab → this workflow → "Run workflow".
+#
+# NOTE: the preview URL is a different origin, so the backend it calls must
+# include it in CORS_ALLOWED_ORIGINS (do this on the findyapp-dev service).
+name: Deploy dev to Firebase Hosting preview channel
+
+on:
+  push:
+    branches:
+      - dev
+    paths:
+      - 'frontend/**'
+      - 'firebase.json'
+  workflow_dispatch:
+
+jobs:
+  deploy_preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FINDY_7C692 }}
+          projectId: findy-7c692
+          channelId: dev
+          expires: 30d

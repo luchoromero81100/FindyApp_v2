@@ -1,0 +1,26 @@
+# Root .gitignore
+.env
+.env.*
+!.env.example
+*.log
+node_modules/
+.DS_Store
+dist/
+build/
+
+# Firebase Hosting / CLI local cache (do NOT commit)
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
+
+# ── Service account / private key files ──
+# These MUST never be committed. Patterns cover common Firebase / GCP variants.
+firebase-service-account.json
+*-service-account.json
+*.serviceaccount.json
+firebase-adminsdk-*.json
+*-firebase-adminsdk-*.json
+gcp-key*.json
+service-account-key*.json
+credentials.json
+serviceAccountKey.json

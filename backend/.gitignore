@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+node_modules/
+*.log
+
+# ── Service account / private key files ──
+# These MUST never be committed. See docs/security-credentials.md.
+firebase-service-account.json
+*-service-account.json
+*.serviceaccount.json
+firebase-adminsdk-*.json
+*-firebase-adminsdk-*.json
+gcp-key*.json
+service-account-key*.json
+credentials.json
+serviceAccountKey.json

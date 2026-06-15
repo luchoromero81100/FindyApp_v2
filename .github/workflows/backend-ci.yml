@@ -1,0 +1,38 @@
+# Runs the backend test suite on every PR and on pushes to main/dev.
+# Cloud Build also runs the tests before deploying (cloudbuild*.yaml), so this
+# is the early signal: a red PR never reaches a deploy pipeline.
+name: Backend CI
+
+on:
+  pull_request:
+    paths:
+      - 'backend/**'
+      - 'cloudbuild*.yaml'
+      - '.github/workflows/backend-ci.yml'
+  push:
+    branches:
+      - main
+      - dev
+    paths:
+      - 'backend/**'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
